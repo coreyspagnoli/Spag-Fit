@@ -31,4 +31,8 @@ outputType = "webview"
 
 [[ports]]
 localPort = 5000
-externalPort = 80
+externalPort = 5000
+
+[deployment]
+deploymentTarget = "cloudrun"
+run = ["sh", "-c", "python main.py"]
