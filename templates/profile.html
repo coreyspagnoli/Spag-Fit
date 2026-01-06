@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - SpagFit{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-person-circle me-2"></i>Edit Profile</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Username</label>
+                            <input type="text" class="form-control" value="{{ current_user.username }}" disabled>
+                            <small class="text-muted">Username cannot be changed</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email</label>
+                            <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5>Personal Information</h5>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.age.label(class="form-label") }}
+                            {{ form.age(class="form-control" + (" is-invalid" if form.age.errors else "")) }}
+                            {% for error in form.age.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.gender.label(class="form-label") }}
+                            {{ form.gender(class="form-select" + (" is-invalid" if form.gender.errors else "")) }}
+                            {% for error in form.gender.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.selected_standard.label(class="form-label") }}
+                        {{ form.selected_standard(class="form-select") }}
+                    </div>
+                    
+                    <hr class="my-4">
+                    <h5>Current Fitness Levels</h5>
+                    <p class="text-muted">Enter your current max performance to help generate a personalized plan.</p>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.current_pullups.label(class="form-label") }}
+                            {{ form.current_pullups(class="form-control", placeholder="e.g., 10") }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.current_pushups.label(class="form-label") }}
+                            {{ form.current_pushups(class="form-control", placeholder="e.g., 40") }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Current Plank Hold</label>
+                            <div class="input-group">
+                                {{ form.current_plank_minutes(class="form-control", placeholder="Min") }}
+                                <span class="input-group-text">:</span>
+                                {{ form.current_plank_seconds(class="form-control", placeholder="Sec") }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Current 3-Mile Run Time</label>
+                            <div class="input-group">
+                                {{ form.current_run_minutes(class="form-control", placeholder="Min") }}
+                                <span class="input-group-text">:</span>
+                                {{ form.current_run_seconds(class="form-control", placeholder="Sec") }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

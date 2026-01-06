@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - SpagFit{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-trophy me-2"></i>Leaderboard</h1>
+
+<ul class="nav nav-tabs mb-4" id="leaderboardTabs">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#global">Global</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#age-groups">By Age Group</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#teams-tab">Teams</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="global">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Global Rankings</h5>
+            </div>
+            <div class="card-body">
+                {% if leaderboard %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>PFT Score</th>
+                                <th>Class</th>
+                                <th>Age Group</th>
+                                <th>Streak</th>
+                                <th>Achievements</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for entry in leaderboard %}
+                            <tr {% if entry.username == current_user.username %}class="table-primary"{% endif %}>
+                                <td>
+                                    {% if entry.rank == 1 %}
+                                    <i class="bi bi-trophy-fill text-warning fs-5"></i>
+                                    {% elif entry.rank == 2 %}
+                                    <i class="bi bi-trophy-fill text-secondary fs-5"></i>
+                                    {% elif entry.rank == 3 %}
+                                    <i class="bi bi-trophy-fill text-danger fs-5"></i>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">{{ entry.rank }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong>{{ entry.username }}</strong>
+                                    {% if entry.username == current_user.username %}
+                                    <span class="badge bg-primary">You</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong class="text-primary">{{ entry.score }}</strong></td>
+                                <td>
+                                    {% if 'First Class' in entry.pft_class %}
+                                    <span class="badge bg-success">{{ entry.pft_class }}</span>
+                                    {% elif 'Second Class' in entry.pft_class %}
+                                    <span class="badge bg-primary">{{ entry.pft_class }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">{{ entry.pft_class }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ entry.gender|title }} {{ entry.age_group }}</td>
+                                <td>
+                                    {% if entry.streak > 0 %}
+                                    <i class="bi bi-fire text-danger"></i> {{ entry.streak }}
+                                    {% else %}
+                                    -
+                                    {% endif %}
+                                </td>
+                                <td><i class="bi bi-award text-warning"></i> {{ entry.achievements }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No scores recorded yet. Be the first to log a complete PFT!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="tab-pane fade" id="age-groups">
+        {% if age_groups %}
+        <div class="row">
+            {% for group_name, entries in age_groups.items() %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h6 class="mb-0">{{ group_name }}</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <ul class="list-group list-group-flush">
+                            {% for entry in entries[:5] %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>
+                                    <span class="badge bg-secondary me-2">{{ loop.index }}</span>
+                                    {{ entry.username }}
+                                </span>
+                                <strong class="text-primary">{{ entry.score }}</strong>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <p class="text-muted">No scores recorded in any age group yet.</p>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="tab-pane fade" id="teams-tab">
+        {% if team_leaderboard %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Team Rankings</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Team</th>
+                                <th>Total Score</th>
+                                <th>Members</th>
+                                <th>Avg Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in team_leaderboard %}
+                            <tr>
+                                <td>
+                                    {% if loop.index == 1 %}
+                                    <i class="bi bi-trophy-fill text-warning fs-5"></i>
+                                    {% elif loop.index == 2 %}
+                                    <i class="bi bi-trophy-fill text-secondary fs-5"></i>
+                                    {% elif loop.index == 3 %}
+                                    <i class="bi bi-trophy-fill text-danger fs-5"></i>
+                                    {% else %}
+                                    <span class="badge bg-light text-dark">{{ loop.index }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><strong>{{ team.name }}</strong></td>
+                                <td><strong class="text-primary">{{ team.total_score }}</strong></td>
+                                <td>{{ team.member_count }}</td>
+                                <td>{{ team.avg_score }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-people fs-1 text-muted"></i>
+                <h4 class="mt-3">No Teams Yet</h4>
+                <p class="text-muted">Create a team to compete with others!</p>
+                <a href="{{ url_for('teams') }}" class="btn btn-primary">Create Team</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

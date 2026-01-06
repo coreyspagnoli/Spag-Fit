@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements - SpagFit{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-award me-2"></i>Achievements</h1>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ achievements|selectattr('earned')|list|length }}</h2>
+                <p class="mb-0">Earned</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-secondary text-white">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ achievements|rejectattr('earned')|list|length }}</h2>
+                <p class="mb-0">Remaining</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h2 class="display-4">{{ ((achievements|selectattr('earned')|list|length) / (achievements|length) * 100)|round|int }}%</h2>
+                <p class="mb-0">Complete</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for ach in achievements %}
+    <div class="col-md-4">
+        <div class="card h-100 {% if ach.earned %}border-success{% else %}opacity-50{% endif %}">
+            <div class="card-body text-center">
+                <div class="achievement-icon mb-3">
+                    <i class="bi {{ ach.icon }} fs-1 {% if ach.earned %}text-warning{% else %}text-muted{% endif %}"></i>
+                </div>
+                <h5 class="card-title">{{ ach.name }}</h5>
+                <p class="card-text text-muted">{{ ach.description }}</p>
+                {% if ach.earned %}
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle me-1"></i>Earned {{ ach.earned_at.strftime('%b %d, %Y') }}
+                </span>
+                {% else %}
+                <span class="badge bg-secondary">
+                    <i class="bi bi-lock me-1"></i>Locked
+                </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">
+        <h5 class="mb-0">How to Earn Achievements</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                <h6><i class="bi bi-star-fill text-warning me-2"></i>Getting Started</h6>
+                <ul class="list-unstyled">
+                    <li><small>Log your first workout</small></li>
+                    <li><small>Join a team</small></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="bi bi-trophy-fill text-warning me-2"></i>Performance</h6>
+                <ul class="list-unstyled">
+                    <li><small>Hit pull-up milestones (10, 20)</small></li>
+                    <li><small>Improve your run time</small></li>
+                    <li><small>Hold longer planks</small></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h6><i class="bi bi-fire text-danger me-2"></i>Consistency</h6>
+                <ul class="list-unstyled">
+                    <li><small>Maintain workout streaks</small></li>
+                    <li><small>Achieve first-class PFT</small></li>
+                    <li><small>Aim for a perfect score!</small></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Progress - SpagFit{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-graph-up me-2"></i>Progress Tracking</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Log Workout</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.date.label(class="form-label") }}
+                        {{ form.date(class="form-control", type="date") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.workout_type.label(class="form-label") }}
+                        {{ form.workout_type(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.pullups.label(class="form-label") }}
+                        {{ form.pullups(class="form-control", placeholder="Max reps") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.pushups.label(class="form-label") }}
+                        {{ form.pushups(class="form-control", placeholder="Max reps") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Plank Time</label>
+                        <div class="input-group">
+                            {{ form.plank_minutes(class="form-control", placeholder="Min") }}
+                            <span class="input-group-text">:</span>
+                            {{ form.plank_seconds(class="form-control", placeholder="Sec") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">3-Mile Run Time</label>
+                        <div class="input-group">
+                            {{ form.run_minutes(class="form-control", placeholder="Min") }}
+                            <span class="input-group-text">:</span>
+                            {{ form.run_seconds(class="form-control", placeholder="Sec") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", rows=2, placeholder="Optional notes...") }}
+                    </div>
+                    
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Projected PFT Score</h5>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-4 text-primary">{{ projected_score }}</h1>
+                <p class="lead">{{ pft_class }}</p>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-4">
+                        <small class="text-muted">Pull-ups</small>
+                        <h5>{{ score_breakdown.pullup }}</h5>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted">Plank</small>
+                        <h5>{{ score_breakdown.plank }}</h5>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted">Run</small>
+                        <h5>{{ score_breakdown.run }}</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Progress Charts</h5>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs" id="chartTabs" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pullups-tab">Pull-ups</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#plank-tab">Plank</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#run-tab">Run</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#score-tab">PFT Score</button>
+                    </li>
+                </ul>
+                <div class="tab-content pt-3">
+                    <div class="tab-pane fade show active" id="pullups-tab">
+                        <canvas id="pullupsChart" height="200"></canvas>
+                    </div>
+                    <div class="tab-pane fade" id="plank-tab">
+                        <canvas id="plankChart" height="200"></canvas>
+                    </div>
+                    <div class="tab-pane fade" id="run-tab">
+                        <canvas id="runChart" height="200"></canvas>
+                    </div>
+                    <div class="tab-pane fade" id="score-tab">
+                        <canvas id="scoreChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Workout History</h5>
+            </div>
+            <div class="card-body">
+                {% if logs %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Pull-ups</th>
+                                <th>Plank</th>
+                                <th>Run</th>
+                                <th>Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in logs %}
+                            <tr>
+                                <td>{{ log.date.strftime('%b %d, %Y') }}</td>
+                                <td><span class="badge bg-secondary">{{ log.workout_type or 'General' }}</span></td>
+                                <td>{{ log.pullups if log.pullups else '-' }}</td>
+                                <td>{{ format_time(log.plank_seconds) if log.plank_seconds else '-' }}</td>
+                                <td>{{ format_time(log.run_seconds) if log.run_seconds else '-' }}</td>
+                                <td><small>{{ log.notes[:30] + '...' if log.notes and log.notes|length > 30 else log.notes or '-' }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-4">No workout logs yet. Start tracking your progress!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chartData = {{ chart_data|safe }};
+    
+    const pullupsCtx = document.getElementById('pullupsChart').getContext('2d');
+    new Chart(pullupsCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Pull-ups',
+                data: chartData.pullups,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                fill: true,
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+    
+    const plankCtx = document.getElementById('plankChart').getContext('2d');
+    new Chart(plankCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Plank (minutes)',
+                data: chartData.plank,
+                borderColor: 'rgb(255, 159, 64)',
+                backgroundColor: 'rgba(255, 159, 64, 0.1)',
+                fill: true,
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+    
+    const runCtx = document.getElementById('runChart').getContext('2d');
+    new Chart(runCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'Run Time (minutes)',
+                data: chartData.run,
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                fill: true,
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { reverse: true } }
+        }
+    });
+    
+    const scoreCtx = document.getElementById('scoreChart').getContext('2d');
+    new Chart(scoreCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.labels,
+            datasets: [{
+                label: 'PFT Score',
+                data: chartData.scores,
+                borderColor: 'rgb(54, 162, 235)',
+                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                fill: true,
+                tension: 0.1,
+                spanGaps: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { min: 0, max: 300 } }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}SpagFit - Military Fitness Tracker{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">
+            <i class="bi bi-shield-fill-check text-primary"></i> SpagFit
+        </h1>
+        <p class="lead mb-4">Train to meet military physical fitness standards. Track your progress. Compete with your team.</p>
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-8">
+                <p class="text-muted">Starting with US Marine Corps PFT standards, SpagFit helps you generate personalized training plans, track your workouts, and achieve first-class fitness scores.</p>
+            </div>
+        </div>
+        {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-3">
+            <i class="bi bi-person-plus me-2"></i>Get Started
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-secondary btn-lg">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Login
+        </a>
+        {% else %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-primary bg-gradient text-white rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; line-height: 60px;">
+                        <i class="bi bi-calendar-week fs-4"></i>
+                    </div>
+                    <h5 class="card-title">Personalized Plans</h5>
+                    <p class="card-text text-muted">Get a custom training plan based on your current fitness level and timeline to reach first-class PFT scores.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-success bg-gradient text-white rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; line-height: 60px;">
+                        <i class="bi bi-graph-up-arrow fs-4"></i>
+                    </div>
+                    <h5 class="card-title">Track Progress</h5>
+                    <p class="card-text text-muted">Log your workouts and test results. See your improvement over time with interactive charts.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center p-4">
+                    <div class="feature-icon bg-warning bg-gradient text-white rounded-circle mb-3 mx-auto" style="width: 60px; height: 60px; line-height: 60px;">
+                        <i class="bi bi-trophy fs-4"></i>
+                    </div>
+                    <h5 class="card-title">Compete & Win</h5>
+                    <p class="card-text text-muted">Join teams, compete on leaderboards, and earn achievements as you reach new fitness milestones.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">USMC PFT Events</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-arrows-expand text-primary me-2"></i>Pull-ups</h5>
+                        <p class="card-text">Maximum repetition dead-hang pull-ups. Males: up to 23 reps for max score. Females: up to 12 reps.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-shield-fill text-success me-2"></i>Plank</h5>
+                        <p class="card-text">Forearm plank hold for time. Maximum score achieved at 3:45-4:20 depending on age and gender.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-lightning-fill text-danger me-2"></i>3-Mile Run</h5>
+                        <p class="card-text">Timed 3-mile run. Maximum score for young males: 18:00. Standards adjust by age and gender.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <h2 class="mb-4">PFT Scoring</h2>
+            <p>The Physical Fitness Test (PFT) is scored on a 300-point scale:</p>
+            <ul class="list-unstyled">
+                <li class="mb-2"><span class="badge bg-success me-2">First Class</span> 235+ points</li>
+                <li class="mb-2"><span class="badge bg-primary me-2">Second Class</span> 200-234 points</li>
+                <li class="mb-2"><span class="badge bg-warning text-dark me-2">Third Class</span> 150-199 points</li>
+            </ul>
+            <p class="text-muted">Each event is scored 0-100 points based on age and gender-normed tables.</p>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-dark text-white">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Ready to get started?</h5>
+                    <p class="card-text">Create your profile, input your current fitness levels, and generate your personalized training plan today.</p>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Create Account</a>
+                    {% else %}
+                    <a href="{{ url_for('plan') }}" class="btn btn-primary">Generate Plan</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
