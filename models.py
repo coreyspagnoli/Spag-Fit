@@ -1,7 +1,7 @@
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timedelta
 
 db = SQLAlchemy()
 
@@ -39,15 +39,13 @@ class User(UserMixin, db.Model):
         streak = 0
         today = datetime.utcnow().date()
         current_date = today
+        logged_dates = set()
         for log in logs:
             log_date = log.date.date() if isinstance(log.date, datetime) else log.date
-            if log_date == current_date:
-                streak += 1
-                current_date = current_date.replace(day=current_date.day - 1) if current_date.day > 1 else None
-                if current_date is None:
-                    break
-            elif log_date < current_date:
-                break
+            logged_dates.add(log_date)
+        while current_date in logged_dates:
+            streak += 1
+            current_date = current_date - timedelta(days=1)
         return streak
 
 class Plan(db.Model):
