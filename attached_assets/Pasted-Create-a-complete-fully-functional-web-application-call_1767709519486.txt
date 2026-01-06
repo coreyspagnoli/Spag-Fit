@@ -1,0 +1,64 @@
+Create a complete, fully functional web application called "SpagFit" using Python Flask on Replit.
+
+The app is a fitness goal tracker focused on achieving military physical fitness standards, starting with US Marine Corps PFT standards, with easy ability to add more (Army, Navy, Air Force, etc.).
+
+Core Requirements:
+
+1. **User System**
+   - Separate user accounts with registration, login, logout
+   - Secure password hashing
+   - Each user has profile: username, email, age, gender, optional current fitness levels
+
+2. **Fitness Standards Selection**
+   - Start with US Marine Corps PFT (pull-ups or push-ups, plank, 3-mile run)
+   - Age- and gender-normed scoring tables stored in database or JSON
+   - Dropdown to select standard (initially just "USMC PFT Male" and "USMC PFT Female")
+   - Easy to extend later with more standards
+
+3. **Personalized Plan Generation**
+   - User inputs: age, gender, current fitness levels (max pull-ups/push-ups, plank time, 3-mile run time), desired timeline (e.g., 20 weeks)
+   - App generates a 20-week progressive training plan tailored to their starting point and goal (first-class PFT)
+   - Plan stored per user, viewable as weekly breakdown with daily workouts
+
+4. **Progress Tracking**
+   - Users can log workouts and test results (date, pull-ups, plank time, run time, notes)
+   - Progress page shows chart of improvement over time
+   - Calculates current projected PFT score based on latest logs
+
+5. **Teams & Competition**
+   - Users can create or join teams
+   - Team dashboard shows all members' recent progress and total points
+   - Weekly team leaderboards (total PFT points or improvement)
+   - Optional team challenges
+
+6. **Additional Great Features**
+   - Dashboard with current plan week, today's workout, streak counter
+   - Achievements/badges (e.g., "First 10 Pull-ups", "Sub-27:00 3-Mile", "First-Class PFT")
+   - Leaderboard (global and per age group)
+   - Simple progress charts (using Chart.js)
+   - Mobile-friendly responsive design with Bootstrap
+   - Motivational quotes or tips on dashboard
+
+Technical Requirements for Replit:
+- Use Flask
+- Use Flask-SQLAlchemy with SQLite database
+- Use Flask-Login for authentication
+- Use Bootstrap 5 for clean, responsive UI
+- Store static data (like USMC scoring tables) in a JSON structure or database
+- Include all necessary templates in a 'templates' folder
+- Include static CSS/JS in 'static' folder
+- Make sure the app runs immediately on Replit with "python main.py"
+- Include a .replit file with run = "python main.py"
+
+Start by creating the following files:
+- main.py (app setup, routes)
+- models.py (SQLAlchemy models: User, Standard, Plan, ProgressLog, Team, TeamMembership, Achievement)
+- forms.py (WTForms for registration, login, profile, logs)
+- templates folder with: base.html, index.html, login.html, register.html, dashboard.html, plan.html, progress.html, teams.html, leaderboard.html
+- Include sample USMC PFT scoring data for age 51+ male as a starting point
+
+Generate all code files completely and make sure the app is ready to run out of the box on Replit. Include clear comments and make the code clean and maintainable.
+
+App name in title and headings: SpagFit
+
+Thank you!
